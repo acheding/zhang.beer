@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>造点有意思的东西</title>
+    <meta name="claude:search" content="一个个人作品网站：前半段是手写的作品页，有 CSS 风景动画、博客、Markdown 编辑器和三个小程序；碰掉标题的字，或者在输入框里说句话，网页就会长成一座立体的小岛，操控 Claude 像素小人在里面跑，一件件点亮作品，还能打字造东西。" />
+    <meta name="description" content="acheding 的个人网站。前半段手搓，后半段交给一句话。" />
+    <meta name="theme-color" content="#fff6d8" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/pd.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/p4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="boot">
+    <div id="page">
+      <header data-band="nav">
+        <a class="me" href="#hero"><i class="logo" data-box="1"></i><b>acheding</b></a>
+        <nav><a href="#origin">动画</a><a href="#web">网站</a><a href="#mini">小程序</a><a href="#about">关于</a></nav>
+      </header>
+
+      <section id="hero" data-band="b1">
+        <div class="rays" aria-hidden="true"></div>
+        <div class="stickers" aria-hidden="true">
+          <i class="sk s1" data-z="26"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" class="ot"/><circle cx="60" cy="60" r="46" fill="#ff8fbc"/><path d="M22 66c8 10 14-4 22 5s14-6 22 3 16-9 31-6a46 46 0 1 0-75-2z" fill="#ffd3e4"/><circle cx="60" cy="60" r="15" fill="#ffe9a8"/><g stroke-width="5" stroke-linecap="round"><path d="M36 40l6 5" stroke="#4aa3ff"/><path d="M58 28l7 2" stroke="#fff"/><path d="M82 42l-4 6" stroke="#27c9a0"/><path d="M30 58l7-1" stroke="#ffc21f"/><path d="M88 62l-7 1" stroke="#9c6bff"/></g></svg></i>
+          <i class="sk s2" data-z="-18"><svg viewBox="0 0 150 90"><path d="M32 78a24 24 0 0 1 2-48 32 32 0 0 1 60-8 27 27 0 0 1 24 56z" class="ot"/><path d="M32 78a24 24 0 0 1 2-48 32 32 0 0 1 60-8 27 27 0 0 1 24 56z" fill="#bfe3ff"/><circle cx="62" cy="50" r="4.5" fill="#3a2a5e"/><circle cx="88" cy="50" r="4.5" fill="#3a2a5e"/><path d="M68 58q7 7 14 0" stroke="#3a2a5e" stroke-width="4" fill="none" stroke-linecap="round"/></svg></i>
+          <i class="sk s3" data-z="34"><svg viewBox="0 0 110 110"><path d="M55 10l13 28 31 4-23 21 6 31-27-15-27 15 6-31L11 42l31-4z" class="ot"/><path d="M55 10l13 28 31 4-23 21 6 31-27-15-27 15 6-31L11 42l31-4z" fill="#ffd23f"/></svg></i>
+          <i class="sk s4" data-z="-28"><svg viewBox="0 0 150 80"><rect x="12" y="12" width="126" height="56" rx="28" class="ot"/><rect x="12" y="12" width="126" height="56" rx="28" fill="#b9a6ff"/><path d="M50 28L36 40l14 12M100 28l14 12-14 12M82 26L68 54" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+          <i class="sk s5" data-z="20"><svg viewBox="0 0 90 110"><path d="M18 12l56 52-25 2 14 28-14 7-13-28-18 17z" class="ot"/><path d="M18 12l56 52-25 2 14 28-14 7-13-28-18 17z" fill="#7fe3c4"/></svg></i>
+        </div>
+        <h1 id="h1" aria-label="造点有意思的东西"></h1>
+        <p class="lead">我是 acheding，喜欢把有趣的想法变成有意思的实现。<br />下面这些，都是一行一行敲出来的。</p>
+        <form id="ask" data-box="0.8" autocomplete="off">
+          <input id="q" aria-label="想让这个网页变成什么样？" placeholder="想让这个网页变成什么样？" maxlength="30" spellcheck="false" />
+          <button id="send" type="submit" data-box="1.2">发送</button>
+        </form>
+      </section>
+
+      <div class="marquee" data-band="tape" aria-hidden="true"><div><span>border-radius</span><i></i><span>box-shadow</span><i></i><span>@keyframes</span><i></i><span>requestAnimationFrame</span><i></i><span>cubic-bezier</span><i></i><span>position: sticky</span><i></i></div></div>
+
+      <section id="origin" data-band="b2">
+        <h2>第一段会动的代码</h2>
+        <p class="sub">2021 年写的。太阳、群山、云和风车都是 CSS 画出来的，没有一张图片。<br />拨一下开关，风会变大。</p>
+        <div class="two">
+          <div class="code" id="code" data-box="0.7">
+            <p data-k="sun">.sun {</p>
+            <p data-k="sun" class="in">border-radius: 50%;</p>
+            <p data-k="sun" class="in">animation: rotate 10s linear infinite;</p>
+            <p data-k="sun">}</p>
+            <p data-k="mountain">.mountain {</p>
+            <p data-k="mountain" class="in">transform: rotate(45deg);</p>
+            <p data-k="mountain" class="in">box-shadow: -5px -5px 0 #00b894;</p>
+            <p data-k="mountain">}</p>
+            <p data-k="cloud">.cloud {</p>
+            <p data-k="cloud" class="in">animation: fly 40s linear infinite;</p>
+            <p data-k="cloud">}</p>
+            <p data-k="tree">.tree {</p>
+            <p data-k="tree" class="in">animation: sway 6s linear infinite;</p>
+            <p data-k="tree">}</p>
+            <p data-k="windmill">.windmill .fan {</p>
+            <p data-k="windmill" class="in">animation: rotate 2s linear infinite;</p>
+            <p data-k="windmill">}</p>
+          </div>
+          <div class="frame" data-box="0.6" data-st="1">
+            <div class="container" id="scene" data-skip>
+              <button id="switch" class="switched" type="button" aria-pressed="false" aria-label="切换风速"><span class="circle"></span></button>
+              <div class="main"><div class="sun"><span style="--i: 1"></span><span style="--i: 2"></span><span style="--i: 3"></span><span style="--i: 4"></span><span style="--i: 5"></span><span style="--i: 6"></span><span style="--i: 7"></span><span style="--i: 8"></span></div><div class="mountain a"></div><div class="mountain b"></div><div class="mountain c"></div><div class="mountain d"></div><div class="mountain e"></div><div class="cloud_wind_wrap_slow"><div class="cloud_wind_wrap_fast"><div class="cloud_wind_group" style="--i: 1"><div class="cloud a"><span></span><span></span><span></span><span></span><span></span></div><div class="cloud b"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cloud c"><span></span><span></span><span></span><span></span><span></span></div><div class="wind a"><span></span><span></span><span></span><span></span></div><div class="wind b"><span></span><span></span><span></span><span></span></div><div class="wind_small"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="cloud_wind_group" style="--i: 2"><div class="cloud a"><span></span><span></span><span></span><span></span><span></span></div><div class="cloud b"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cloud c"><span></span><span></span><span></span><span></span><span></span></div><div class="wind a"><span></span><span></span><span></span><span></span></div><div class="wind b"><span></span><span></span><span></span><span></span></div><div class="wind_small"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="cloud_wind_group" style="--i: 3"><div class="cloud a"><span></span><span></span><span></span><span></span><span></span></div><div class="cloud b"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cloud c"><span></span><span></span><span></span><span></span><span></span></div><div class="wind a"><span></span><span></span><span></span><span></span></div><div class="wind b"><span></span><span></span><span></span><span></span></div><div class="wind_small"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div></div><div class="tree_wrap"><div class="tree"><span></span><span></span><span></span><span></span></div></div><div class="windmill_wrap"><div class="windmill"><div class="pole"></div><div class="head"><div class="fan"><span style="--i: 1"></span><span style="--i: 2"></span><span style="--i: 3"></span></div></div></div><div class="windmill left"><div class="pole"></div><div class="head"><div class="fan"><span style="--i: 1"></span><span style="--i: 2"></span><span style="--i: 3"></span></div></div></div><div class="windmill right"><div class="pole"></div><div class="head"><div class="fan"><span style="--i: 1"></span><span style="--i: 2"></span><span style="--i: 3"></span></div></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="web" data-band="b3">
+        <h2>做过的网站</h2>
+        <div class="two eq">
+          <article class="site k1" data-box="0.8" data-st="2">
+            <div class="show book" data-skip aria-hidden="true"><div class="bk"><i class="cover"></i><i class="pg" style="--n:0"></i><i class="pg" style="--n:1"></i><i class="pg" style="--n:2"></i><i class="pg" style="--n:3"></i><i class="cover r"></i></div></div>
+            <h3>blog.zhang.beer</h3>
+            <p>记录技术、生活与胡思乱想的地方。</p>
+            <a class="btn" href="https://blog.zhang.beer" target="_blank" rel="noopener" data-box="1.3">去看看</a>
+          </article>
+          <article class="site k2" data-box="0.8" data-st="3">
+            <div class="show md" data-skip><textarea id="md" aria-label="在这里写 Markdown" spellcheck="false"></textarea><div id="mdv" aria-live="off"></div></div>
+            <h3>markview.art</h3>
+            <p>即写即看的 Markdown 工具，左边可以直接改。</p>
+            <a class="btn" href="https://markview.art" target="_blank" rel="noopener" data-box="1.3">去看看</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="mini" data-band="b4">
+        <h2>装进口袋的小工具</h2>
+        <p class="sub">都是微信小程序。点一下手机，背面有小程序码。</p>
+        <div class="apps">
+        <article class="app a4" data-st="4">
+          <button class="phone" type="button" aria-label="瞬间听力测试，翻到背面看小程序码" data-box="0.8">
+            <span class="flip"><span class="front"></span><span class="rear"><img src="./qr/hearing.png" alt="瞬间听力测试的小程序码" width="150" height="150" loading="lazy" /><em>微信扫一扫</em></span></span>
+          </button>
+          <h3>瞬间听力测试</h3>
+          <p>听一串数字，凭记忆按出来，从 7 位一路加到 20 位。</p>
+        </article>
+        <article class="app a5" data-st="5">
+          <button class="phone" type="button" aria-label="零碎百宝箱，翻到背面看小程序码" data-box="0.8">
+            <span class="flip"><span class="front"></span><span class="rear"><img src="./qr/toolbox.png" alt="零碎百宝箱的小程序码" width="150" height="150" loading="lazy" /><em>微信扫一扫</em></span></span>
+          </button>
+          <h3>零碎百宝箱</h3>
+          <p>记分、汇率、番茄钟、分账、倒数日，生活里零零碎碎的工具。</p>
+        </article>
+        <article class="app a6" data-st="6">
+          <button class="phone" type="button" aria-label="计了么，翻到背面看小程序码" data-box="0.8">
+            <span class="flip"><span class="front"></span><span class="rear"><img src="./qr/mahjong.png" alt="计了么的小程序码" width="150" height="150" loading="lazy" /><em>微信扫一扫</em></span></span>
+          </button>
+          <h3>计了么</h3>
+          <p>打麻将记分用的，扫码进房，自动算分，会听也会报。</p>
+        </article>
+        </div>
+      </section>
+
+      <section id="about" data-band="b5">
+        <p id="say">从一段 CSS 动画，到网站，再到装进口袋的小程序，每一个像素都是手搓的。后来，写网页这件事变了。</p>
+        <button id="enter" type="button" data-box="1">进入 AI 时代</button>
+        <p class="sub">会离开普通网页，几分钟就能玩一遍。</p>
+      </section>
+
+      <footer data-band="foot">
+        <a href="mailto:acheding@qq.com">acheding@qq.com</a><a href="https://zhang.beer/static/images/vx.jpg" target="_blank" rel="noopener">微信</a><span>这一页没有用任何动画库</span>
+      </footer>
+    </div>
+
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="ring" aria-hidden="true"></div>
+    <div id="hud" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
