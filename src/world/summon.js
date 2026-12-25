@@ -6,6 +6,8 @@ import { mill, mountain, lolly, flower, cloud, balloon, whale, rocket, car, hous
 const RB = ['#ff4f93', '#ff8a4c', '#ffd23f', '#27c9a0', '#4aa3ff', '#9c6bff']
 // 一句话 -> 一样东西。没有接大模型，就是一张词表；词表里没有的，就把那句话本身立起来
 const WORDS = [
+  // 带「花」但不是花的，抢在「花」前面认出来
+  ['fire', /烟花|烟火|礼花/], ['snow', /雪花/],
   ['tiles', /麻将|牌|胡|mahjong/i], ['bridge', /桥|彩虹|路|rainbow|bridge/i], ['mill', /风车/], ['wind', /风|台风/], ['balloon', /气球|飘/], ['tramp', /蹦床|弹簧|弹|跳/], ['rocket', /火箭|飞|翅膀|太空|月球|fly|rocket/i], ['forest', /树|森林|糖/], ['flower', /花|春|玫瑰/], ['snow', /雪|冬|冷|圣诞|snow/i], ['rain', /雨|rain/i],
   ['night', /夜|晚|黑|星|月|暗|night|dark/i], ['day', /天亮|白天|太阳|早|亮|日出|day|sun/i], ['coins', /钱|金|币|富|发财|工资|money/i], ['whale', /鲸|鱼|海|whale|fish/i], ['fire', /烟花|庆祝|生日|新年|快乐|party/i], ['cat', /猫|狗|宠物|朋友|陪|cat|dog/i], ['car', /车|快|跑|car/i], ['house', /房|家|屋|城|楼|house|home/i], ['mountain', /山|mountain/i], ['cloud', /云|cloud/i], ['balls', /球|ball/i], ['food', /吃|番茄|水果|饿|饭/],
   // 大小放最后，不然“小汽车”会变成“变小”
