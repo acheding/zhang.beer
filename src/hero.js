@@ -9,7 +9,7 @@ export class Hero {
     const g = (this.o = new THREE.Group()), rig = (this.rig = new THREE.Group()); g.add(rig)
     this.ink = mat(SKIN); this.ink.emissive.set('#b98a78'); this.ink.emissiveIntensity = 0.14; this.black = mat('#2b2130'); this.pink = mat('#ff4f93')
     const cube = new THREE.BoxGeometry(P, P, P), box = (w, h, d, mt, p, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w * P, h * P, d * P), mt); q.position.set(x * P, y * P, z * P); q.castShadow = q.receiveShadow = true; p.add(q); return q }
-    this.bar = box(0.7, 8.6, 1.4, this.pink, rig, 0, 4.3, 0)
+    this.barH = 8.6 * P; this.bar = box(0.7, 8.6, 1.4, this.pink, rig, 0, 4.3, 0)
     this.body = new THREE.Group(); rig.add(this.body)
     // 身子只留外壳的方块，每块深浅差一点点，近看就是像素
     this.vox = []; for (let x = 0; x < BW; x++) for (let y = 0; y < BH; y++) for (let z = 0; z < BD; z++) if (!x || !y || !z || x === BW - 1 || y === BH - 1 || z === BD - 1) this.vox.push({ x: (x - (BW - 1) / 2) * P, y: (y + 0.5) * P, z: (z - (BD - 1) / 2) * P, d: (Math.abs(x - (BW - 1) / 2) / 6) * 0.5 + rnd(0.16), r: rnd(-3, 3), h: rnd(0.2, 0.7) })

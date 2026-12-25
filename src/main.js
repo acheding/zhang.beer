@@ -5,6 +5,21 @@ import * as snd from './sound.js'
 
 // iOS 上点输入框会自动放大整页，这样能关掉；iOS 不理会它对双指缩放的限制，所以手动放大还能用。安卓会理会，就不加
 if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1'
+// 连点两下不放大：touch-action 在 iOS 和一些内置浏览器里不一定管用，所以再兜一层。
+// 拦下第二下的默认动作，把这次点击补发出去，按钮和链接照样能连点。输入框不拦（连点是选词），双指缩放和滚动也不受影响
+{
+  let tap = null, last = -1e9
+  const typing = (t) => t.closest?.('input, textarea')
+  addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; tap = e.touches.length > 1 ? null : { x: t.clientX, y: t.clientY, at: e.timeStamp, again: e.timeStamp - last < 400 } }, { passive: true, capture: true })
+  addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], a = tap; tap = null
+    if (!a || e.touches.length || e.timeStamp - a.at > 500 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 12) return
+    last = e.timeStamp
+    if (!a.again || !e.cancelable || typing(e.target)) return
+    e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: t.clientX, clientY: t.clientY }))
+  }, { passive: false, capture: true })
+  addEventListener('dblclick', (e) => { if (!typing(e.target)) e.preventDefault() })
+}
 fit()
 await fonts()
 fit()
