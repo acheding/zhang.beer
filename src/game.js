@@ -10,17 +10,17 @@ import { Summon } from './world/summon.js'
 import { Morph, surface } from './world/morph.js'
 import { candy, pl } from './world/props.js'
 import { solo } from './type.js'
-import { view } from './page.js'
+import { view, stageTop } from './page.js'
 import { TITLE, spans } from './handmade.js'
 import * as snd from './sound.js'
 
 const INFO = {
-  1: ['第一段会动的代码', '2021 年的 CSS 风景。那时候风车只能在一个框里转。'],
-  2: ['blog.zhang.beer', '记录技术、生活与胡思乱想的地方。', 'https://blog.zhang.beer', '打开博客'],
-  3: ['markview.art', '即写即看的本地多文档 Markdown 编辑与预览工具。', 'https://markview.art', '打开 markview'],
-  4: ['瞬间听力测试', '微信小程序。听一串数字，凭记忆按出来，从 7 位一路加到 20 位。', 'hearing'],
-  5: ['零碎百宝箱', '微信小程序。记分、金价、油价、汇率、番茄钟、分账、倒数日，都在里面。', 'toolbox'],
-  6: ['计了么', '微信小程序。麻将自动算分，会听也会报，还能出年度战绩。', 'mahjong'],
+  1: ['风从这里吹起来', '2021 年的 CSS 风景。那时候，风只能在一个框里吹。'],
+  2: ['blog.zhang.beer', '写技术，写生活，也写睡不着的夜晚。', 'https://blog.zhang.beer', '打开博客'],
+  3: ['markview.art', '一个 Markdown 工具，左边落笔，右边成形。', 'https://markview.art', '打开 markview'],
+  4: ['瞬间听力测试', '微信小程序。数字说完就散了，看你能留住几个。从 7 位，一路到 20 位。', 'hearing'],
+  5: ['零碎百宝箱', '微信小程序。记分、金价、油价、汇率、番茄钟、分账、倒数日。日子零碎，它替你收着。', 'toolbox'],
+  6: ['计了么', '微信小程序。牌桌上的账，交给它记。会听也会报，年底还有一份战绩。', 'mahjong'],
 }
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000))
 export class Game {
@@ -48,25 +48,32 @@ export class Game {
   wind() { return this.world.windTo || 0 }
 
   // ---------- 普通网页阶段 ----------
-  statics2() { const a = this.world.B.ask, s = this.send, r = { x0: -20, x1: 50 }; this.phys.gravity(0, -34, 0); this.phys.statics([{ x0: a.x - a.w / 2, x1: a.x + a.w / 2, y0: a.y - a.h / 2, y1: a.y + a.h / 2, z0: 0, z1: 1.3, key: 'ask' }, { x0: s.x - s.w / 2, x1: s.x + s.w / 2, y0: s.y - s.h / 2, y1: s.y + s.h / 2 + 0.28, z0: 0, z1: 1.3, key: 'send' }, { ...r, y0: -21.5, y1: -19.8, z0: 0, z1: 1.4 }, { ...r, y0: -40, y1: 10, z0: -2, z1: 0 }, { ...r, y0: -40, y1: 10, z0: 1.4, z1: 3.4 }]) }
+  // 网页上一块东西此刻在哪，换成立体世界的单位。手机排版和立体世界（照桌面排版长的）对不上，所以这一段一律量真实网页
+  onPage(id) { const b = $(id).getBoundingClientRect(), k = 1 / (view.s * U); return { x: (b.left + b.width / 2 - view.ox) * k, y: -(b.top + b.height / 2 + scrollY) * k, w: b.width * k, h: b.height * k } }
+  statics2() {
+    const a = this.onPage('ask'), s = (this.btn = this.onPage('send')), k = 1 / (view.s * U), hero = $('hero').getBoundingClientRect(), r = { x0: -20, x1: 50 }
+    // 地面：首屏的底边，或者屏幕的底边，哪个高用哪个；窄屏两边再加墙，免得滚出画面
+    const fl = Math.min(a.y - a.h / 2 - 0.6, -Math.min(hero.bottom + scrollY, stageTop() + innerHeight) * k), L = -view.ox * k, R = (view.vw - view.ox) * k, wall = view.w === 1200 ? [] : [[L - 2, L], [R, R + 2]].map(([x0, x1]) => ({ x0, x1, y0: -60, y1: 10, z0: 0, z1: 1.4 }))
+    this.phys.gravity(0, -34, 0); this.phys.statics([{ x0: a.x - a.w / 2, x1: a.x + a.w / 2, y0: a.y - a.h / 2, y1: a.y + a.h / 2, z0: 0, z1: 1.3, key: 'ask' }, { x0: s.x - s.w / 2, x1: s.x + s.w / 2, y0: s.y - s.h / 2, y1: s.y + s.h / 2 + 0.28, z0: 0, z1: 1.3, key: 'send' }, { ...r, y0: fl - 1.7, y1: fl, z0: 0, z1: 1.4 }, { ...r, y0: -40, y1: 10, z0: -2, z1: 0 }, { ...r, y0: -40, y1: 10, z0: 1.4, z1: 3.4 }, ...wall])
+  }
   drop(i) {
     if (this.mode !== 'page' || this.fallen.some((f) => f.i === i)) return
-    snd.start(); if (!this.fallen.length) this.statics2()
-    const el = spans[i], b = el.getBoundingClientRect(), h = this.d.heads.filter((q) => q.h1)[i], o = solo('d', TITLE[i], 134, 0.75, mat(getComputedStyle(el).getPropertyValue('--c'))), u = o.userData, px = (b.left + b.width / 2 - view.ox) / view.s, py = (b.top + b.height / 2 + scrollY) / view.s
+    snd.start(); if (!this.fallen.length) { this.statics2(); const top = stageTop(); if (top > scrollY + 4) scrollTo({ top, behavior: calm ? 'auto' : 'smooth' }) }
+    const el = spans[i], b = el.getBoundingClientRect(), h = this.d.heads.filter((q) => q.h1)[i], o = solo('d', TITLE[i], parseFloat(getComputedStyle(el).fontSize), 0.75, mat(getComputedStyle(el).getPropertyValue('--c'))), u = o.userData, px = (b.left + b.width / 2 - view.ox) / view.s, py = (b.top + b.height / 2 + scrollY) / view.s
     const wide = view.w === 1200, x = wide ? h.x / U + u.cx : px / U, y = wide ? -h.y / U + u.cy : -py / U; o.position.set(x, y, 0.62); el.classList.add('gone'); this.flat.add(o); snd.wood()
     // 第一个掉的字正好砸中发送键
-    const s = this.send, hit = !this.broken, dy = y - u.hy - (s.y + s.h / 2 + 0.3), v0 = 9, T = (v0 + Math.sqrt(v0 * v0 + 2 * 34 * Math.max(0.1, dy))) / 34, vx = hit ? (s.x - x) / T : rnd(-4, 4)
+    const s = this.btn, hit = !this.broken, dy = y - u.hy - (s.y + s.h / 2 + 0.3), v0 = 9, T = (v0 + Math.sqrt(v0 * v0 + 2 * 34 * Math.max(0.1, dy))) / 34, vx = hit ? (s.x - x) / T : rnd(-4, 4)
     const body = this.phys.add(o, { v: [vx, hit ? v0 : rnd(3, 8), 0], w: [rnd(-1, 1), rnd(-1, 1), hit ? -Math.sign(vx || 1) * 2 : rnd(-5, 5)], bounce: 0.3, density: 2 }); this.fallen.push({ i, o, body }); this.lastDrop = this.time
   }
   smash() {
-    this.broken = true; const s = this.send, z = 0.5; $('send').classList.add('gone'); this.phys.drop('send'); this.phys.drop('ask'); snd.crash(); this.shake(0.12); this.fx.up.set(0, 1, 0); this.fx.burst(s.x, s.y, 0.8, 30, 7, 0.16); this.bits = []
+    this.broken = true; const s = this.btn, z = 0.5; $('send').classList.add('gone'); this.phys.drop('send'); this.phys.drop('ask'); snd.crash(); this.shake(0.12); this.fx.up.set(0, 1, 0); this.fx.burst(s.x, s.y, 0.8, 30, 7, 0.16); this.bits = []
     const nx = 6, ny = 3, w = s.w / nx, h = s.h / ny; for (let i = 0; i < nx * ny; i++) { const o = new THREE.Group(), a = i % nx, b = Math.floor(i / nx), r = Math.min(w, h) * 0.42, R = [a === 0 && b === 0, a === nx - 1 && b === 0, a === nx - 1 && b === ny - 1, a === 0 && b === ny - 1].map((q) => (q ? r : 0.02)); mesh(plate(w * 0.98, h * 0.98, R, true), M('#ff6fa5'), o, 0, 0, -0.25).scale.z = 0.5; Object.assign(o.userData, { hx: w * 0.49, hy: h * 0.49, hz: 0.25 }); o.position.set(s.x + (a - (nx - 1) / 2) * w, s.y - (b - (ny - 1) / 2) * h, z); this.flat.add(o); this.bits.push(this.phys.add(o, { v: [(a - 2.5) * rnd(1, 2.4), rnd(2, 11), 0], w: [rnd(-6, 6), rnd(-6, 6), rnd(-9, 9)], bounce: 0.35 })) }
     ;[...'发送'].forEach((c, i) => { const o = solo('700', c, 19, 0.2, M('#ffffff')); o.position.set(s.x + (i - 0.5) * 0.5, s.y, 0.95); this.flat.add(o); this.bits.push(this.phys.add(o, { v: [rnd(-4, 4), rnd(6, 11), 0], w: [0, 0, rnd(-9, 9)] })) })
   }
   // 光标醒了，拼成像素小人，从输入框里站起来
   async wake() {
     if (this.mode !== 'page') return
-    this.mode = 'wake'; $('q').blur(); document.body.style.touchAction = 'none'; addEventListener('wheel', (this.nw = (e) => e.preventDefault()), { passive: false }); if (scrollY > 2) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+    this.mode = 'wake'; $('q').blur(); document.body.style.touchAction = 'none'; addEventListener('wheel', (this.nw = (e) => e.preventDefault()), { passive: false }); const top = stageTop(); if (Math.abs(scrollY - top) > 2) scrollTo({ top, behavior: calm ? 'auto' : 'smooth' })
     const q = $('q'), H = this.hero, a = this.world.B.ask, own = q.value.trim(), ink = getComputedStyle(q); this.wish = own; q.placeholder = own ? '' : ''; q.readOnly = true; q.style.caretColor = 'transparent'
     const cv = document.createElement('canvas').getContext('2d'), wide = view.w === 1200; cv.font = `400 ${ink.fontSize} P, sans-serif`
     // 手机排版里输入框的位置和立体世界不一样，前半段演出按真实网页的位置来
@@ -87,7 +94,8 @@ export class Game {
   async enter() {
     const W = this.world, S = this.stage, H = this.hero, p = this.p, c = $('gl'), ring = $('ring'), wide = view.w === 1200, ask = W.B.ask; this.mode = 'enter'; snd.power(); snd.whoosh(1.3); this.flat.visible = false; W.g.visible = true; this.fx.up.set(0, 0, 1); this.phys.gravity(0, 0, -34)
     const s0 = S.toScreen(this.hp.x, this.hp.y + 0.5, 0.7), R = Math.hypot(Math.max(s0.x, S.cw - s0.x), Math.max(s0.y, S.ch - s0.y)) + 40; S.r.setClearColor(0xffb9d4, 1)
-    if (!wide) { const a = $('ask').getBoundingClientRect(); this.cam0 = { x: 15, y: ask.y - (innerHeight / 2 - a.top - a.height / 2) / (S.cw / 30) / U * 40, dist: S.distFor(1, 30) } ; this.hp.x = clamp(this.hp.x, 8, 22); this.hp.y = ask.y - 0.6; this.hero.size = 1 }
+    // 手机上输入框的位置和立体世界里的不一样：小人挪过去，镜头跟着挪同样多，画面上它就一步没动
+    if (!wide) { const a = this.onPage('ask'), g = S.rig, x = clamp(ask.x + this.hp.x - a.x, 8, 22), y = ask.y - ask.h / 2 + this.hp.y - (a.y - a.h / 2); this.cam0 = { x: g.x + x - this.hp.x, y: g.y + y - this.hp.y, dist: g.dist }; this.hp.x = x; this.hp.y = y }
     W.ripple(this.hp.x, this.hp.y, 0.5); await this.tween(calm ? 0.4 : 1.15, (k) => { const e = k * k * (3 - 2 * k), r = R * e; c.style.clipPath = `circle(${r}px at ${s0.x}px ${s0.y}px)`; ring.style.opacity = k < 0.98 ? 1 : 0; ring.style.transform = `translate(${s0.x - 1}px,${s0.y - 1}px) scale(1)`; ring.style.width = ring.style.height = r * 2 + 'px'; ring.style.margin = `${-r}px` })
     c.style.clipPath = ''; ring.style.opacity = 0; document.body.classList.add('world'); document.body.style.height = ''; scrollTo(0, 0); removeEventListener('wheel', this.nw); this.oy = 0
     // 页面躺下去，作品从地里长出来
@@ -174,11 +182,11 @@ export class Game {
 
   // ---------- 界面和输入 ----------
   hud() {
-    const h = $('hud'); h.innerHTML = `<div id="got" class="pill">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--c:${candy(i)}"></i>`).join('')}<span><b id="gn">0</b>/6</span></div><div id="tools"><button id="snd" class="pill" type="button">声音开</button><button id="home" class="pill" type="button">回到网页</button></div><div id="card"></div><div id="tip" role="status"></div><div id="way"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="#fff"/><path d="M27 10l13 15h-8v18H22V25h-8z" fill="#ff4f93"/></svg></div><div id="stick"><i></i></div><button id="hop" type="button">跳</button><div id="wish"><div id="chips">${['彩虹桥', '下雪', '来只猫', '变大', '麻将雨', '天黑了', '鲸鱼'].map((c) => `<button type="button">${c}</button>`).join('')}</div><form class="pill"><input id="say2" maxlength="30" autocomplete="off" aria-label="说一句话" placeholder="${touch ? '写点什么，它就会出现' : '按回车，写点什么，它就会出现'}"><button type="submit">发送</button></form></div><div id="end" hidden><div><h2>造点有意思的东西</h2><p>以前是一行一行敲，现在是一句一句说。<br>想造的东西，还是那些。</p><p id="es"></p><div class="row"><button id="more" type="button">接着玩</button><button id="bye" class="alt" type="button">回到网页</button></div></div></div>`
+    const h = $('hud'); h.innerHTML = `<div id="got" class="pill">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--c:${candy(i)}"></i>`).join('')}<span><b id="gn">0</b>/6</span></div><div id="tools"><button id="snd" class="pill" type="button">声音开</button><button id="home" class="pill" type="button">回到网页</button></div><div id="card"></div><div id="tip" role="status"></div><div id="way"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="#fff"/><path d="M27 10l13 15h-8v18H22V25h-8z" fill="#ff4f93"/></svg></div><div id="stick"><i></i></div><button id="hop" type="button">跳</button><div id="wish"><div id="chips">${['彩虹桥', '下雪', '来只猫', '变大', '麻将雨', '天黑了', '鲸鱼'].map((c) => `<button type="button">${c}</button>`).join('')}</div><form class="pill"><input id="say2" maxlength="30" autocomplete="off" aria-label="说一句话" placeholder="${touch ? '写点什么，它就会出现' : '按回车，写点什么，它就会出现'}"><button type="submit">发送</button></form></div><div id="end" hidden><div><h2>造点有意思的东西</h2><p>以前一行一行地敲，现在一句一句地说。<br>风还是那阵风，岛是新的。</p><p id="es"></p><div class="row"><button id="more" type="button">接着玩</button><button id="bye" class="alt" type="button">回到网页</button></div></div></div>`
     const bye = () => location.reload(); $('home').onclick = bye; $('bye').onclick = bye; let on = true; $('snd').onclick = () => { on = !on; snd.mute(!on); $('snd').textContent = on ? '声音开' : '声音关' }
     $('more').onclick = () => { $('end').classList.remove('on'); setTimeout(() => ($('end').hidden = true), 600); $('hud').classList.remove('fin'); this.mode = 'play'; this.world.windTo = 0; this.valley(1) }
     for (const b of h.querySelectorAll('#chips button')) b.onclick = () => { snd.start(); this.speak(b.textContent); b.blur() }
-    const f = h.querySelector('form'), q = f.querySelector('input'); f.onsubmit = (e) => { e.preventDefault(); if (q.value.trim()) this.speak(q.value); q.value = ''; q.blur() }; q.onfocus = () => (this.keys = {}); this.q2 = q
+    const f = h.querySelector('form'), q = f.querySelector('input'); f.onsubmit = (e) => { e.preventDefault(); if (q.value.trim()) this.speak(q.value); q.value = ''; q.blur() }; q.onfocus = () => (this.keys = {}); q.onblur = () => scrollTo(0, 0); this.q2 = q
   }
   tip(t, s = 3.2) { const e = $('tip'); e.innerHTML = t; e.classList.toggle('on', !!t); this.tipT = t ? s : 0 }
   input() {
@@ -200,7 +208,7 @@ export class Game {
       // 镜头正对网页，一个像素都不差
       const k = 1 / (view.s * U); g.pitch = g.yaw = 0; g.x = (S.cw / 2 - view.ox) * k; g.y = -(scrollY + S.ch / 2) * k; g.z = 0; g.dist = S.distFor(S.ch * k, 0)
       if (this.mode === 'enter' && this.cam0) { g.x = this.cam0.x; g.y = this.cam0.y; g.dist = this.cam0.dist }
-      if (this.mode === 'page') { const s = this.send; if (!this.broken) { const f = this.fallen[0].o; if (f.position.y - f.userData.hy < s.y + s.h / 2 + 0.55 && Math.abs(f.position.x - s.x) < s.w / 2 + 1.4 && this.time - this.lastDrop > 0.25) this.smash() } else if (this.time - this.lastDrop > 2.6) this.wake() }
+      if (this.mode === 'page') { const s = this.btn; if (!this.broken) { const f = this.fallen[0].o; if (f.position.y - f.userData.hy < s.y + s.h / 2 + 0.55 && Math.abs(f.position.x - s.x) < s.w / 2 + 1.4 && this.time - this.lastDrop > 0.25) this.smash() } else if (this.time - this.lastDrop > 2.6) this.wake() }
       if (this.hp) { const q = this.hp; H.update(dt, { ...q, yaw: q.yaw, dt }) ; if (this.mode === 'enter') { H.o.position.z = 0.95 } }
       S.shadow(15, g.y, 0, 24)
     } else {

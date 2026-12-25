@@ -10,6 +10,8 @@ export function fit() {
   page.style.width = w + 'px'; page.style.transform = `translate(${view.ox}px,0) scale(${s})`; view.h = page.offsetHeight
   if (!document.body.classList.contains('world')) document.body.style.height = view.h * s + 'px'
 }
+// 演出时该滚到哪：默认最顶上，屏幕矮到看不见输入框时，往下让一点
+export const stageTop = () => Math.max(0, Math.ceil($('ask').getBoundingClientRect().bottom + scrollY + 28 * view.s - innerHeight))
 export const fonts = () => Promise.allSettled([document.fonts.load('400 16px P', '字'), document.fonts.load('700 16px P', '字'), document.fonts.load('100px D', '造')])
 
 const col = (s) => { const m = s.match(/[\d.]+/g).map(Number); return new THREE.Color().setRGB(m[0] / 255, m[1] / 255, m[2] / 255, THREE.SRGBColorSpace) }

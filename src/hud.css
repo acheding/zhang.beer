@@ -2,6 +2,7 @@
 body.world #gl { pointer-events: auto; touch-action: none; }
 #ring { position: fixed; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; z-index: 5; pointer-events: none; opacity: 0; box-shadow: 0 0 0 5px #fff, 0 0 0 11px #ff4f93, 0 0 0 17px #ffd23f, 0 0 0 23px #27c9a0; }
 #hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; color: #35245c; font: 400 16px/1.6 P, 'PingFang SC', sans-serif; opacity: 0; transition: opacity 0.5s; } #hud[hidden] { display: none; } #hud.on { opacity: 1; }
+body.world { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #hud input { -webkit-user-select: text; user-select: text; }
 #hud button, #hud a, #hud form { pointer-events: auto; } #hud button { font-weight: 700; }
 .pill { background: #fff; border-radius: 99px; box-shadow: 0 4px 0 rgb(53 36 92 / 0.18); }
 #got { position: absolute; left: 20px; top: 20px; display: flex; align-items: center; gap: 9px; padding: 10px 18px; font-weight: 700; } #got i { width: 15px; height: 15px; border-radius: 50%; background: #e6deff; transition: background 0.3s; } #got i.on { background: var(--c); animation: pin 0.5s cubic-bezier(0.2, 2, 0.4, 1); } @keyframes pin { from { transform: scale(2.4); } }

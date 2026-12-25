@@ -1,8 +1,10 @@
 import { $, calm } from './kit.js'
 import { Handmade, spans } from './handmade.js'
-import { fit, view, fonts, measure } from './page.js'
+import { fit, view, fonts, measure, stageTop } from './page.js'
 import * as snd from './sound.js'
 
+// iOS 上点输入框会自动放大整页，这样能关掉；iOS 不理会它对双指缩放的限制，所以手动放大还能用。安卓会理会，就不加
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1'
 fit()
 await fonts()
 fit()
@@ -37,7 +39,7 @@ const drop = (i) => {
   busy(true); load().catch((e) => { queue = []; oops(e) }).finally(() => busy(false))
 }
 spans.forEach((s, i) => { let x, y; s.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY; snd.start() }); s.addEventListener('click', (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) < 12) drop(i) }) })
-const go = () => { if (game && game.fallen.length) return; snd.start(); const far = scrollY > 40; if (far) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); const t0 = performance.now(), t = setInterval(() => { if (scrollY < 4 || performance.now() - t0 > 2500) { clearInterval(t); setTimeout(() => drop(5), 250) } }, 60) }
+const go = () => { if (game && game.fallen.length) return; snd.start(); const top = stageTop(); if (Math.abs(scrollY - top) > 4) scrollTo({ top, behavior: calm ? 'auto' : 'smooth' }); const t0 = performance.now(), t = setInterval(() => { if (Math.abs(scrollY - top) < 4 || performance.now() - t0 > 2500) { clearInterval(t); setTimeout(() => drop(5), 250) } }, 60) }
 $('ask').addEventListener('submit', (e) => { e.preventDefault(); $('q').blur(); go() })
 $('enter').addEventListener('click', go)
 // 几秒没人碰，就松一个字下来晃着
