@@ -46,6 +46,8 @@ export class Game {
   tween(d, f) { return new Promise((r) => this.tw.push({ t: 0, d, f, r })) }
   shake(k) { this.stage.rig.shake = Math.max(this.stage.rig.shake, k) }
   wind() { return this.world.windTo || 0 }
+  // 风景里的开关开着，风就一直有
+  breeze() { return this.st[0].fast ? 1 : 0 }
 
   // ---------- 普通网页阶段 ----------
   // 网页上一块东西此刻在哪，换成立体世界的单位。手机排版和立体世界（照桌面排版长的）对不上，所以这一段一律量真实网页
@@ -183,8 +185,8 @@ export class Game {
   // ---------- 界面和输入 ----------
   hud() {
     const h = $('hud'); h.innerHTML = `<div id="got" class="pill">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--c:${candy(i)}"></i>`).join('')}<span><b id="gn">0</b>/6</span></div><div id="tools"><button id="snd" class="pill" type="button">声音开</button><button id="home" class="pill" type="button">回到网页</button></div><div id="card"></div><div id="tip" role="status"></div><div id="way"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="#fff"/><path d="M27 10l13 15h-8v18H22V25h-8z" fill="#ff4f93"/></svg></div><div id="stick"><i></i></div><button id="hop" type="button">跳</button><div id="wish"><div id="chips">${['彩虹桥', '下雪', '来只猫', '变大', '麻将雨', '天黑了', '鲸鱼'].map((c) => `<button type="button">${c}</button>`).join('')}</div><form class="pill"><input id="say2" maxlength="30" autocomplete="off" aria-label="说一句话" placeholder="${touch ? '写点什么，它就会出现' : '按回车，写点什么，它就会出现'}"><button type="submit">发送</button></form></div><div id="end" hidden><div><h2>造点有意思的东西</h2><p>以前一行一行地敲，现在一句一句地说。<br>风还是那阵风，岛是新的。</p><p id="es"></p><div class="row"><button id="more" type="button">接着玩</button><button id="bye" class="alt" type="button">回到网页</button></div></div></div>`
-    const bye = () => location.reload(); $('home').onclick = bye; $('bye').onclick = bye; let on = true; $('snd').onclick = () => { on = !on; snd.mute(!on); $('snd').textContent = on ? '声音开' : '声音关' }
-    $('more').onclick = () => { $('end').classList.remove('on'); setTimeout(() => ($('end').hidden = true), 600); $('hud').classList.remove('fin'); this.mode = 'play'; this.world.windTo = 0; this.valley(1) }
+    const bye = () => location.reload(); $('home').onclick = bye; $('bye').onclick = bye; let on = true; $('snd').onclick = () => { on = !on; snd.mute(!on); $('snd').textContent = on ? '声音开' : '声音关'; $('snd').blur() }
+    $('more').onclick = () => { $('end').classList.remove('on'); setTimeout(() => ($('end').hidden = true), 600); $('hud').classList.remove('fin'); this.mode = 'play'; this.world.windTo = this.breeze(); this.valley(1) }
     for (const b of h.querySelectorAll('#chips button')) b.onclick = () => { snd.start(); this.speak(b.textContent); b.blur() }
     const f = h.querySelector('form'), q = f.querySelector('input'); f.onsubmit = (e) => { e.preventDefault(); if (q.value.trim()) this.speak(q.value); q.value = ''; q.blur() }; q.onfocus = () => (this.keys = {}); q.onblur = () => scrollTo(0, 0); this.q2 = q
   }

@@ -8,10 +8,10 @@ const RB = ['#ff4f93', '#ff8a4c', '#ffd23f', '#27c9a0', '#4aa3ff', '#9c6bff']
 const WORDS = [
   // 带「花」但不是花的，抢在「花」前面认出来
   ['fire', /烟花|烟火|礼花/], ['snow', /雪花/],
-  ['tiles', /麻将|牌|胡|mahjong/i], ['bridge', /桥|彩虹|路|rainbow|bridge/i], ['mill', /风车/], ['wind', /风|台风/], ['balloon', /气球|飘/], ['tramp', /蹦床|弹簧|弹|跳/], ['rocket', /火箭|飞|翅膀|太空|月球|fly|rocket/i], ['forest', /树|森林|糖/], ['flower', /花|春|玫瑰/], ['snow', /雪|冬|冷|圣诞|snow/i], ['rain', /雨|rain/i],
-  ['night', /夜|晚|黑|星|月|暗|night|dark/i], ['day', /天亮|白天|太阳|早|亮|日出|day|sun/i], ['coins', /钱|金|币|富|发财|工资|money/i], ['whale', /鲸|鱼|海|whale|fish/i], ['fire', /烟花|庆祝|生日|新年|快乐|party/i], ['cat', /猫|狗|宠物|朋友|陪|cat|dog/i], ['car', /车|快|跑|car/i], ['house', /房|家|屋|城|楼|house|home/i], ['mountain', /山|mountain/i], ['cloud', /云|cloud/i], ['balls', /球|ball/i], ['food', /吃|番茄|水果|饿|饭/],
+  ['tiles', /麻将|牌|胡|mahjong/i], ['bridge', /桥|彩虹|路|rainbow|bridge/i], ['mill', /风车/], ['wind', /风|台风/], ['balloon', /气球|飘/], ['tramp', /蹦床|弹簧|弹|跳/], ['rocket', /火箭|飞|翅膀|太空|月球|fly|rocket/i], ['forest', /树|森林|糖/], ['flower', /花|春|玫瑰/], ['snow', /雪|冬|冷|圣诞|\bsnow/i], ['rain', /雨|\brain/i],
+  ['night', /夜|晚|黑|星|月|暗|\bnight|\bdark/i], ['day', /天亮|白天|太阳|早|亮|日出|\bday|\bsun/i], ['coins', /钱|金|币|富|发财|工资|money/i], ['whale', /鲸|鱼|海|whale|fish/i], ['fire', /烟花|庆祝|生日|新年|快乐|party/i], ['cat', /猫|狗|宠物|朋友|陪|\bcats?\b|\bdogs?\b/i], ['car', /车|快|跑|\bcars?\b/i], ['house', /房|家|屋|城|楼|house|home/i], ['mountain', /山|mountain/i], ['cloud', /云|cloud/i], ['balls', /球|ball/i], ['food', /吃|番茄|水果|饿|饭/],
   // 大小放最后，不然“小汽车”会变成“变小”
-  ['big', /大|巨|高|big/i], ['small', /小|蚂蚁|迷你|small/i],
+  ['big', /大|巨|高|\bbig/i], ['small', /小|蚂蚁|迷你|small/i],
 ]
 export class Summon {
   constructor(G) {
@@ -24,7 +24,7 @@ export class Summon {
     const d = x.getImageData(0, 0, w, h).data, r = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 120) r.push([i - w / 2, h / 2 - j]); return { r, w, h }
   }
   say(text) {
-    text = text.trim().slice(0, 30); if (!text) return
+    text = text.trim().slice(0, 30); if (!text || !this.raster(text).r.length) return
     const { G } = this, W = G.world, p = G.p, key = WORDS.find(([, r]) => r.test(text))?.[0] || 'word'; this.n++; snd.power()
     const big = /word|mountain|house|forest|flower|mill|cloud/.test(key), f0 = G.facing(), f = big && f0.y < 0.3 ? { x: 0, y: 1 } : f0, at = { x: clamp(p.x + f.x * 5, 2, W.W - 2), y: clamp(p.y + f.y * 5, -W.L + 3, -2.5) }; at.z = G.floor(at.x, at.y, 60)
     const o = this[key](at, text), { r, w } = this.raster(text), s = Math.min(0.09, 11 / w), c = new THREE.Color(), tz = p.z + 4.4, cs = RB.map((q) => new THREE.Color(q)), tgt = o?.isObject3D ? this.final(o) : null
@@ -56,7 +56,7 @@ export class Summon {
   whale() { this.later(() => this.G.boost('wide', 1.75, 4.2), 0.9); const { G } = this, o = whale(), y = clamp(G.p.y + 3, -G.world.L + 6, -4); o.userData.s = 1.5; o.userData.life = 1e9; G.world.g.add(o); o.position.set(G.p.x, y, G.p.z + 7); let t = -1.6; G.ticks.push((dt) => { t += dt; if (t < 0) return; const u = t / 3.4; if (u > 1) { o.removeFromParent(); return true } const a = Math.PI * (1 - u); o.position.set(15 + Math.cos(a) * 27, y, -4 + Math.sin(a) * 15); o.rotation.set(0, 0, -Math.PI / 2); o.rotateX(Math.PI / 2 - Math.PI * u); if ((o.sp || 0) < Math.floor(u * 1.99) + 1 && (u < 0.05 || u > 0.93)) { o.sp = Math.floor(u * 1.99) + 1; G.fx.burst(o.position.x, y, -2, 50, 10, 0.3); snd.whoosh(0.8) } }); return o }
   big() { this.later(() => { this.G.boost('size', 2.6, 14); snd.power() }, 0.9) } small() { this.later(() => { this.G.boost('size', 0.42, 14); snd.jump() }, 0.9) }
   night() { this.G.world.nightTo = 1; this.G.night(1) } day() { this.G.world.nightTo = 0; this.G.night(0) }
-  wind() { const W = this.G.world; W.windTo = 1; snd.whoosh(2); this.later(() => (W.windTo = 0), 12) }
+  wind() { const W = this.G.world; W.windTo = 1; snd.whoosh(2); this.later(() => { if (this.G.mode === 'play') W.windTo = this.G.breeze() }, 12) }
   fire() { this.G.boost('wide', 1.7, 6); for (let i = 0; i < 9; i++) this.later(() => this.G.firework(), 0.9 + i * 0.32) }
   shower(f, n, gap = 60) { for (let i = 0; i < n; i++) setTimeout(() => { const G = this.G, o = f(i); o.position.set(G.p.x + rnd(-8, 8), G.p.y + rnd(-5, 8), 17 + rnd(5)); o.rotation.set(rnd(6), rnd(6), rnd(6)); G.world.g.add(o); G.phys.add(o, { bounce: 0.45, w: [rnd(-5, 5), rnd(-5, 5), 0], life: 40 }) }, 1000 + i * gap) }
   tiles() { this.G.boost('wide', 1.35, 5); this.shower((i) => tile(i), 34) } coins() { this.shower(() => tool(1), 40, 45) } food() { this.shower((i) => tool(2), 26) }
