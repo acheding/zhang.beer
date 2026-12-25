@@ -9,6 +9,13 @@ export const spans = TITLE.map((c, i) => { const s = document.createElement('spa
 const code = $('code'), lines = [...code.children]
 for (const p of lines) p.innerHTML = [...p.textContent].map((c) => (c === ' ' ? ' ' : `<s>${c}</s>`)).join('')
 const say = $('say'); say.innerHTML = say.textContent.match(/[A-Za-z]+[，。]?|.[，。]?/gu).map((c) => `<span>${c}</span>`).join('')
+// 标题和说明拆成一个个字，滚到眼前时依次浮上来。标点跟着前一个字走，不会掉到行首
+const texts = [...document.querySelectorAll('.lead, h2, #page .sub, .site p, .app p')]
+for (const el of texts) {
+  let i = 0; el.classList.add('tx')
+  for (const n of [...el.childNodes]) if (n.nodeType === 3) n.replaceWith(...n.data.split(/([A-Za-z0-9]+[，。、]?|[^\sA-Za-z0-9][，。、]?)/u).filter(Boolean).map((c) => { if (!c.trim()) return c; const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = c; return s }))
+}
+const ASKS = ['想让这个网页变成什么样？', '比如，下一场雪', '或者，来一头鲸鱼', '说一句，它就醒了']
 { const t = document.querySelector('.marquee > div'); t.innerHTML += t.innerHTML + t.innerHTML }
 
 export class Handmade {
@@ -17,7 +24,7 @@ export class Handmade {
     this.L = spans.map((el, i) => ({ el, i, x: 0, y: calm ? 0 : -560, r: calm ? 0 : rnd(-40, 40), vx: 0, vy: 0, vr: 0, wait: 0.15 + i * 0.07, sq: 1, sv: 0 }))
     this.S = [...document.querySelectorAll('.sk')].map((el, i) => ({ el, z: +el.dataset.z, x: 0, y: 0, vx: 0, vy: 0, r: rnd(-8, 8), vr: 0, hx: 0, hy: 0, i }))
     this.mar = document.querySelector('.marquee > div'); this.mx0 = 0; this.skew = 0; this.sy = scrollY
-    this.bind(); this.type(); this.markdown(); this.apps(); this.reveal()
+    this.bind(); this.words(); this.type(); this.markdown(); this.apps(); this.reveal()
   }
   start() { this.on = true }
   rectsDirty() { this.pos = null }
@@ -44,6 +51,23 @@ export class Handmade {
       const o = page.getBoundingClientRect(), s = this.view.s
       for (let i = 0; i < 7; i++) { const d = document.createElement('i'), a = rnd(Math.PI * 2), r = rnd(26, 64); d.className = 'ripple'; d.style.cssText = `left:${(e.clientX - o.left) / s}px;top:${(e.clientY - o.top) / s}px;background:${CANDY[i % 6]}`; page.append(d); d.animate([{ transform: 'scale(1.2)' }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 14}px) rotate(${rnd(200)}deg) scale(0)` }], { duration: rnd(420, 760), easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => d.remove() }
     }, { passive: true })
+  }
+  words() {
+    const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { o.unobserve(e.target); setTimeout(() => e.target.classList.add('on'), e.target.className.includes('lead') && !calm ? 900 : 0) } }), { threshold: 0.4 })
+    texts.forEach((t) => o.observe(t))
+    for (const h of document.querySelectorAll('h2.tx')) h.addEventListener('pointerdown', () => { if (calm) return; h.classList.remove('hop'); void h.offsetWidth; h.classList.add('hop'); snd.start(); snd.tick(3) })
+    // 输入框里的提示自己换着说：退掉一句，再敲下一句。有人点进来或者演出开始就停
+    const q = $('q'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), idle = () => !q.readOnly && !q.value && document.activeElement !== q
+    const run = async () => {
+      for (let n = 0; ; n++) {
+        await wait(3600); if (q.readOnly) return
+        if (!idle() || !this.see.has('hero')) continue
+        const a = ASKS[n % ASKS.length], b = ASKS[(n + 1) % ASKS.length]
+        for (let i = a.length - 1; i >= 0; i--) { if (q.readOnly) return; q.placeholder = a.slice(0, i); await wait(28) }
+        for (let i = 1; i <= b.length; i++) { if (q.readOnly) return; q.placeholder = b.slice(0, i); await wait(rnd(60, 130)) }
+      }
+    }
+    if (!calm) run()
   }
   // 代码一个字一个字敲，敲完一段，右边就长出那一样东西
   type() {
