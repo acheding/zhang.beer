@@ -46,6 +46,8 @@ h1 span.loose { transform-origin: 14% 10%; rotate: 13deg; animation: loose 2.6s 
 #send:hover, .btn:hover, #enter:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--main2); } #send:active, .btn:active, #enter:active { transform: translateY(5px); box-shadow: 0 0 0 var(--main2); }
 #send { position: absolute; right: 10px; top: 10px; width: 128px; height: 52px; font-size: 19px; }
 #send.gone { visibility: hidden; }
+.loading #send, .loading #enter { animation: busy 0.9s ease-in-out infinite; cursor: progress; } @keyframes busy { 50% { opacity: 0.55; } }
+#oops { position: fixed; left: 50%; bottom: 28px; z-index: 7; width: max-content; max-width: calc(100vw - 32px); padding: 12px 22px; border-radius: 20px; translate: -50% 0; background: #35245c; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.6; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.2s; } #oops.on { opacity: 1; }
 .stickers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .sk { position: absolute; width: var(--w); pointer-events: auto; cursor: grab; touch-action: none; will-change: transform; filter: drop-shadow(0 5px 0 rgb(67 50 95 / 0.16)); } .sk svg { display: block; width: 100%; overflow: visible; } .sk .ot { fill: #fff; stroke: #fff; stroke-width: 14; stroke-linejoin: round; }
 .s1 { --w: 128px; left: 84px; top: 330px; } .s2 { --w: 158px; left: 120px; top: 62px; } .s3 { --w: 116px; right: 96px; top: 350px; } .s4 { --w: 150px; right: 130px; top: 60px; } .s5 { --w: 88px; left: 250px; top: 540px; }
