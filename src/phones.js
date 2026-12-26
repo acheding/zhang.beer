@@ -23,13 +23,13 @@ const ROUNDS = [[24, -8, -8, -8], [-4, -4, 12, -4], [-16, 48, -16, -16], [-2, -2
 const KEYS = '123456789c0k'
 export function phones() {
   // 瞬间听力：报一串数字，再在键盘上按出来，按对了就长一位
-  document.querySelector('.a4 .front').innerHTML = `<span class="hear"><em>当前长度 <b id="hl">7</b></em><span class="seg"><i>舒缓</i><i class="on">正常</i><i>急促</i></span><span class="bars">${'<i></i>'.repeat(5)}</span><span id="ht">3805216</span><span class="keys">${[...KEYS].map((k) => (k === 'c' ? '<i class="act">清空</i>' : k === 'k' ? '<i class="act">确认</i>' : `<i>${k}</i>`)).join('')}</span><span class="go">重新播放</span></span>`
+  document.querySelector('.a5 .front').innerHTML = `<span class="hear"><em>当前长度 <b id="hl">7</b></em><span class="seg"><i>舒缓</i><i class="on">正常</i><i>急促</i></span><span class="bars">${'<i></i>'.repeat(5)}</span><span id="ht">3805216</span><span class="keys">${[...KEYS].map((k) => (k === 'c' ? '<i class="act">清空</i>' : k === 'k' ? '<i class="act">确认</i>' : `<i>${k}</i>`)).join('')}</span><span class="go">重新播放</span></span>`
   // 零碎百宝箱：首页就是一格一格的工具，按用途分组
   const groups = TOOLS.map(([n, ...t]) => `<b>${n}</b><span class="grid">${t.map((s) => { const [i, name] = s.split(' '); return `<i><svg viewBox="0 0 24 24">${ICON[i]}</svg>${name}</i>` }).join('')}</span>`).join('')
-  document.querySelector('.a5 .front').innerHTML = `<span class="box"><strong>零碎百宝箱</strong><small>小工具，大用处</small><span class="roll"><span>${groups}</span><span>${groups}</span></span></span>`
+  document.querySelector('.a6 .front').innerHTML = `<span class="box"><strong>零碎百宝箱</strong><small>小工具，大用处</small><span class="roll"><span>${groups}</span><span>${groups}</span></span></span>`
   // 计了么：上面是每个人的总分，下面一局一局往里记
   const seats = (a) => a.map((v, i) => `<i><u>${SEAT[i]}</u><b class="${v < 0 ? 'dn' : ''}">${v}</b></i>`).join('')
-  document.querySelector('.a6 .front').innerHTML = '<span class="mj"><span class="sum"></span><span class="recs"></span><span class="ops"><i class="dark" id="mr"></i><i class="qr"></i><i>结算</i></span></span>'
+  document.querySelector('.a4 .front').innerHTML = '<span class="mj"><span class="sum"></span><span class="recs"></span><span class="ops"><i class="dark" id="mr"></i><i class="qr"></i><i>结算</i></span></span>'
   const sum = document.querySelector('.sum'), recs = document.querySelector('.recs'), mr = $('mr')
   const score = (k) => {
     sum.innerHTML = seats(SEAT.map((_, i) => ROUNDS.slice(0, k).reduce((a, r) => a + r[i], 0))); mr.textContent = `第 ${k + 1} 局`

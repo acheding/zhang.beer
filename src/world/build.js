@@ -41,7 +41,7 @@ export class World {
       const m = mesh(plate(b.w / U, b.h / U, b.r), M('#' + b.color.getHexString(), ['send', 'btn', 'enter'].includes(b.id) ? 0.7 : 0), this.g, x, y, z); m.scale.z = 0.02
       const k = b.id + (this.B[b.id] ? Object.keys(this.B).filter((q) => q.startsWith(b.id)).length + 1 : ''), o = (this.B[k] = { id: b.id, k, m, x, y, z, top, w: b.w / U, h: b.h / U, base }); this.grow.push(o)
       o.s = { x0: x - o.w / 2, x1: x + o.w / 2, y0: y - o.h / 2, y1: y + o.h / 2, top: z + top, k }; this.solids.push(o.s)
-      if (b.id === 'phone') { o.scr = mesh(plate(o.w - 0.55, o.h - 0.55, 0.78), M(['#ff9cc4', '#ffe45e', '#6fe3bd'][Object.keys(this.B).filter((q) => q.startsWith('phone')).length - 1]), this.g, x, y, z); o.scr.scale.z = 0.03 }
+      if (b.id === 'phone') { o.scr = mesh(plate(o.w - 0.55, o.h - 0.55, 0.78), M(['#6fe3bd', '#ff9cc4', '#ffe45e'][Object.keys(this.B).filter((q) => q.startsWith('phone')).length - 1]), this.g, x, y, z); o.scr.scale.z = 0.03 }
     }
   }
   topAt(px, py) { let z = 0; const x = px / U, y = -py / U; for (const o of Object.values(this.B)) if (Math.abs(x - o.x) < o.w / 2 && Math.abs(y - o.y) < o.h / 2) z = Math.max(z, o.z + o.top); return z || this.bandAt(y).z }

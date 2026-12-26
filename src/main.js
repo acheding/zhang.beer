@@ -29,7 +29,7 @@ const hm = new Handmade(view)
 hm.start()
 let game, loading, last = performance.now(), queue = []
 
-// 立体世界有好几 MB，等人有意思要进去了才下载：碰到输入框、按住标题的字，或者滚到「进入 AI 时代」
+// 立体世界有好几 MB，等人有意思要进去了才下载：碰到输入框、按住标题的字，或者滚到「翻过这一页」
 const canGL = () => { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g }
 const load = () => (loading ||= (async () => {
   if (!canGL()) throw Object.assign(new Error('WebGL2 unavailable'), { gl: true })

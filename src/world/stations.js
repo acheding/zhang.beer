@@ -100,11 +100,11 @@ class Marks extends Station {
   }
 }
 
-// 4 听力：和小程序一样，报一串数字，再到 3×4 的键盘上按出来。跳起来落在键上算按下，直接点也行
+// 5 听力：和小程序一样，报一串数字，再到 3×4 的键盘上按出来。跳起来落在键上算按下，直接点也行
 const PAD = [...'123456789', '清空', '0', '重听'], DAY = new THREE.Color('#ffffff'), LIT = new THREE.Color('#ffd23f'), PL = new THREE.Plane(new THREE.Vector3(0, 0, 1)), HIT = new THREE.Vector3()
 class Ear extends Station {
   constructor(G, d) {
-    super(G, 4, R(d.st[4])); const W = G.world, b = W.B.phone, z = (this.z = b.z + b.top + 0.03), r = this.r, f = (this.f = new THREE.Group()); f.position.set(r.cx, r.cy, z); this.sprout(f)
+    super(G, 5, R(d.st[5])); const W = G.world, b = W.B.phone2, z = (this.z = b.z + b.top + 0.03), r = this.r, f = (this.f = new THREE.Group()); f.position.set(r.cx, r.cy, z); this.sprout(f)
     this.keys = PAD.map((s, i) => {
       const act = s.length > 1, x = ((i % 3) - 1) * 1.74, y = 0.72 - Math.floor(i / 3) * 1.6, g = new THREE.Group(), c = act ? new THREE.Color(candy(i === 9 ? 4 : 2)) : DAY, m = mesh(pl(1.52, 1.38, 0.36, 0.3), mat(c), g); m.material.emissive.copy(LIT); m.material.emissiveIntensity = 0
       ;[...s].forEach((ch, j) => { const o = solo('700', ch, act ? 21 : 38, 0.08, act ? M('#ffffff', 0.9) : M('#35245c')); o.position.set(act ? (j - 0.5) * 0.56 : 0, 0, 0.34); g.add(o) }); g.position.set(x, y, 0); f.add(g)
@@ -146,10 +146,10 @@ class Ear extends Station {
   }
 }
 
-// 5 百宝箱：跳到盖子上，箱子就开
+// 6 百宝箱：跳到盖子上，箱子就开
 class Chest extends Station {
   constructor(G, d) {
-    super(G, 5, R(d.st[5])); const W = G.world, b = W.B.phone2, z = (this.z = b.z + b.top + 0.03), r = this.r, c = (this.c = new THREE.Group()); c.position.set(r.cx, r.cy - 0.4, z)
+    super(G, 6, R(d.st[6])); const W = G.world, b = W.B.phone3, z = (this.z = b.z + b.top + 0.03), r = this.r, c = (this.c = new THREE.Group()); c.position.set(r.cx, r.cy - 0.4, z)
     const w = 3.7, h = 2.7; mesh(pl(w, h, 0.25, 0.12), '#e06a2f', c); for (const [a, e, x, y] of [[w, 0.22, 0, -h / 2 + 0.11], [w, 0.22, 0, h / 2 - 0.11], [0.22, h, -w / 2 + 0.11, 0], [0.22, h, w / 2 - 0.11, 0]]) mesh(pl(a, e, 0.08, 1.25), '#ff8a4c', c, x, y, 0); mesh(pl(0.6, 0.16, 0.06, 0.6), M('#ffd23f', 0.6), c, 0, -h / 2 - 0.05, 0.75); for (const x of [-1.2, 1.2]) mesh(pl(0.32, h + 0.08, 0.05, 1.26), '#ffd23f', c, x, 0, 0)
     this.lid = new THREE.Group(); this.lid.position.set(0, h / 2, 1.25); mesh(pl(w + 0.24, h + 0.24, 0.3, 0.62), '#ff4f93', this.lid, 0, -h / 2, 0); for (const x of [-1.2, 1.2]) mesh(pl(0.32, h + 0.26, 0.05, 0.66), '#ffd23f', this.lid, x, -h / 2, 0); c.add(this.lid); this.sprout(c); this.a = 0; this.va = 0
     this.S = { x0: r.cx - w / 2, x1: r.cx + w / 2, y0: r.cy - 0.4 - h / 2, y1: r.cy - 0.4 + h / 2, top: z + 1.87 }; W.solids.push(this.S)
@@ -168,10 +168,10 @@ class Chest extends Station {
   }
 }
 
-// 6 麻将：推倒第一张，后面的自己来
+// 4 麻将：推倒第一张，后面的自己来。牌立着会挡住后面的字，所以离手机上边远一点，标题下面那行说明才看得到
 class Mahjong extends Station {
   constructor(G, d) {
-    super(G, 6, R(d.st[6])); const W = G.world, b = W.B.phone3, z = (this.z = b.z + b.top + 0.03), r = this.r, X = r.w / 2 - 1.12, y0 = r.y0 + 1.25, y1 = r.y1 - 1.1 - X, L = y1 - y0, arc = Math.PI * X, tot = L * 2 + arc, n = 17
+    super(G, 4, R(d.st[4])); const W = G.world, b = W.B.phone, z = (this.z = b.z + b.top + 0.03), r = this.r, X = r.w / 2 - 1.12, y0 = r.y0 + 1.25, y1 = r.y1 - 2.7 - X, L = y1 - y0, arc = Math.PI * X, tot = L * 2 + arc, n = 17
     this.tiles = Array.from({ length: n }, (_, i) => { const s = (i / (n - 1)) * tot; let x, y, a; if (s < L) { x = r.cx - X; y = y0 + s; a = 0 } else if (s < L + arc) { const q = (s - L) / X; x = r.cx - Math.cos(q) * X; y = y1 + Math.sin(q) * X; a = -q } else { x = r.cx + X; y = y1 - (s - L - arc); a = Math.PI } const o = tile(i, 1.02, 1.42, 0.46); o.position.set(x, y, z + 0.72); o.rotation.z = a; o.userData.a = a; o.userData.home = [o.position.clone(), o.quaternion.clone()]; this.sprout(o, 1); return o })
     this.aim = { x: r.cx - X, y: y0 - 0.2, z: z + 2.6 }; this.hint = '推倒第一张牌'; this.b = null; this.hu = null
   }
@@ -197,4 +197,4 @@ class Mahjong extends Station {
     setTimeout(() => this.finish(), 900)
   }
 }
-export const makeStations = (G, d) => [new Valley(G, d), new Book(G, d), new Marks(G, d), new Ear(G, d), new Chest(G, d), new Mahjong(G, d)]
+export const makeStations = (G, d) => [new Valley(G, d), new Book(G, d), new Marks(G, d), new Mahjong(G, d), new Ear(G, d), new Chest(G, d)]

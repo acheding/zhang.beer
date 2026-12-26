@@ -8,7 +8,7 @@ export const TITLE = [...'造点有意思的东西']
 export const spans = TITLE.map((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.setProperty('--c', CANDY[i]); s.style.setProperty('--d', DEEP[i]); $('h1').append(s); return s })
 const code = $('code'), lines = [...code.children]
 for (const p of lines) p.innerHTML = [...p.textContent].map((c) => (c === ' ' ? ' ' : `<s>${c}</s>`)).join('')
-const say = $('say'); say.innerHTML = say.textContent.match(/[A-Za-z]+[，。]?|.[，。]?/gu).map((c) => `<span>${c}</span>`).join('')
+const say = $('say'); say.innerHTML = say.textContent.match(/[A-Za-z0-9]+[，。]?|.[，。]?/gu).map((c) => `<span>${c}</span>`).join('')
 // 标题和说明拆成一个个字，滚到眼前时依次浮上来。标点跟着前一个字走，不会掉到行首
 const texts = [...document.querySelectorAll('.lead, h2, #page .sub, .site p, .app p')]
 for (const el of texts) {

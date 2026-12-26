@@ -18,9 +18,9 @@ const INFO = {
   1: ['风从这里吹起来', '2021 年的 CSS 风景。那时候，风只能在一个框里吹。'],
   2: ['blog.zhang.beer', '写技术，写生活，也写睡不着的夜晚。', 'https://blog.zhang.beer', '打开博客'],
   3: ['markview.art', '一个 Markdown 工具，左边落笔，右边成形。', 'https://markview.art', '打开 markview'],
-  4: ['瞬间听力测试', '微信小程序。数字说完就散了，看你能留住几个。从 7 位，一路到 20 位。', 'hearing'],
-  5: ['零碎百宝箱', '微信小程序。记分、金价、油价、汇率、番茄钟、分账、倒数日。日子零碎，它替你收着。', 'toolbox'],
-  6: ['计了么', '微信小程序。牌桌上的账，交给它记。会听也会报，年底还有一份战绩。', 'mahjong'],
+  4: ['计了么', '微信小程序。牌桌上的账，交给它记。会听也会报，年底还有一份战绩。', 'mahjong'],
+  5: ['瞬间听力测试', '微信小程序。数字说完就散了，看你能留住几个。从 7 位，一路到 20 位。', 'hearing'],
+  6: ['零碎百宝箱', '微信小程序。记分、金价、油价、汇率、番茄钟、分账、倒数日。日子零碎，它替你收着。', 'toolbox'],
 }
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000))
 export class Game {
@@ -129,7 +129,8 @@ export class Game {
     const want = g === undefined ? 0 : clamp((g - t.y) * 2.4, -30, 30); t.v += clamp(want - t.v, -34 * dt, 34 * dt); const dy = t.v * dt; t.y += dy; if (on) { p.y += dy; if (Math.abs(t.v) > 5) p.busy = true } t.m.position.y = t.y; t.S.y0 = t.y - t.h / 2; t.S.y1 = t.y + t.h / 2; snd.mood.lift = on && Math.abs(t.v) > 4 ? 1 : 0
   }
   marker() { const g = (this.mk = new THREE.Group()), s = new THREE.Shape(); [[0, 0], [0.62, 0.72], [0.26, 0.72], [0.26, 1.5], [-0.26, 1.5], [-0.26, 0.72], [-0.62, 0.72]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const e = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 2 }).translate(0, 0, -0.15).rotateX(Math.PI / 2); mesh(e, M('#ff4f93', 1), g); g.visible = false; this.world.g.add(g) }
-  target() { if (this.got.size >= 6) return this.fin ? null : { x: this.send.x, y: this.send.y, z: this.send.z + this.send.top + 1.2, hint: '按一下发送' }; let b = null, d = 1e9; for (const s of this.st) { if (s.done) continue; const q = Math.hypot(s.aim.x - this.p.x, (s.aim.y - this.p.y) * 0.8) + s.id * 1.5; if (q < d) { d = q; b = s } } return b && { ...b.aim, hint: b.hint, st: b } }
+  // 三个小程序按 4、5、6 一个个带路；人走到哪台手机跟前，就先说哪台
+  target() { if (this.got.size >= 6) return this.fin ? null : { x: this.send.x, y: this.send.y, z: this.send.z + this.send.top + 1.2, hint: '按一下发送' }; let b = null, d = 1e9; const mini = this.st.find((s) => s.id > 3 && !s.done); for (const s of this.st) { if (s.done || (s.id > 3 && s !== mini && Math.hypot(s.aim.x - this.p.x, s.aim.y - this.p.y) > 5)) continue; const q = Math.hypot(s.aim.x - this.p.x, (s.aim.y - this.p.y) * 0.8) + s.id * 1.5; if (q < d) { d = q; b = s } } return b && { ...b.aim, hint: b.hint, st: b } }
   floor(x, y, z) {
     const W = this.world; let h = W.inside(x, y) ? W.bandAt(y).z : -99; this.on = null
     for (const s of W.solids) { let t; if (s.fn) t = s.fn(x, y); else if (x > s.x0 - 0.12 && x < s.x1 + 0.12 && y > s.y0 - 0.12 && y < s.y1 + 0.12) t = s.top; else continue; if (t > h && t <= z + 0.46) { h = t; this.on = s } }
@@ -197,7 +198,7 @@ export class Game {
     const map = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'j' }
     addEventListener('keydown', (e) => { if (this.mode !== 'play') return; if (e.target === this.q2) { if (e.key === 'Escape') this.q2.blur(); return } if (e.key === 'Enter' && e.target === document.body) { e.preventDefault(); this.q2.focus(); return } const k = map[e.code]; if (!k || e.ctrlKey || e.metaKey) return; e.preventDefault(); if (k === 'j' && !e.repeat) this.buf = 0.13; this.keys[k] = true })
     addEventListener('keyup', (e) => { const k = map[e.code]; if (k) this.keys[k] = false }); addEventListener('blur', () => (this.keys = {}))
-    const c = $('gl'), pt = new Map(); c.addEventListener('pointerdown', (e) => { this.q2.blur(); if (this.mode === 'play') { const ray = this.stage.ray(e.clientX, e.clientY); if ((this.pop && !this.pop.dead && this.pop.tap(ray)) || this.st[3].tap(ray)) return } c.setPointerCapture(e.pointerId); pt.set(e.pointerId, e) }); c.addEventListener('pointermove', (e) => { const o = pt.get(e.pointerId); this.mouse = e; if (!o) return; this.yaw = clamp(this.yaw - (e.clientX - o.clientX) * 0.006, -1.5, 1.5); this.pit = clamp(this.pit - (e.clientY - o.clientY) * 0.004, 0.45, 1.36); pt.set(e.pointerId, e) }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, (e) => pt.delete(e.pointerId)); c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0011), 0.55, 2.4) }, { passive: false })
+    const c = $('gl'), pt = new Map(); c.addEventListener('pointerdown', (e) => { this.q2.blur(); if (this.mode === 'play') { const ray = this.stage.ray(e.clientX, e.clientY); if ((this.pop && !this.pop.dead && this.pop.tap(ray)) || this.st[4].tap(ray)) return } c.setPointerCapture(e.pointerId); pt.set(e.pointerId, e) }); c.addEventListener('pointermove', (e) => { const o = pt.get(e.pointerId); this.mouse = e; if (!o) return; this.yaw = clamp(this.yaw - (e.clientX - o.clientX) * 0.006, -1.5, 1.5); this.pit = clamp(this.pit - (e.clientY - o.clientY) * 0.004, 0.45, 1.36); pt.set(e.pointerId, e) }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, (e) => pt.delete(e.pointerId)); c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = clamp(this.zoom * Math.exp(e.deltaY * 0.0011), 0.55, 2.4) }, { passive: false })
     const s = $('stick'), k = s.firstElementChild; const mv = (e) => { const b = s.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / 46, y = (e.clientY - b.top - b.height / 2) / 46, n = Math.max(1, Math.hypot(x, y)); this.stick = { x: x / n, y: -y / n }; k.style.transform = `translate(${(x / n) * 40}px,${(y / n) * 40}px)` }, end = () => { this.stick = { x: 0, y: 0 }; k.style.transform = '' }; s.addEventListener('pointerdown', (e) => { s.setPointerCapture(e.pointerId); mv(e); s.d = 1 }); s.addEventListener('pointermove', (e) => s.d && mv(e)); for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { s.d = 0; end() })
     const j = $('hop'); j.addEventListener('pointerdown', (e) => { e.preventDefault(); this.buf = 0.13; this.jh = true }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) j.addEventListener(n, () => (this.jh = false))
     // 画布、摇杆、跳只听 pointer 事件，触摸的默认动作（连点放大）全部拦掉

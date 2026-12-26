@@ -6,7 +6,7 @@
 
 [![A character falls out of the headline and smashes the send button, then the whole page stands up and becomes an island](docs/demo.webp)](https://zhang.beer)
 
-It opens as an ordinary portfolio page. Scroll to the bottom and click 「进入 AI 时代」 ("Enter the AI era"), or click 「发送」 ("Send") next to the input box. The page then stands up in place and turns into an island you can walk, jump and play on. The site itself is in Chinese.
+It opens as an ordinary portfolio page. Scroll to the bottom and click 「翻过这一页」 ("Turn the page"), or click 「发送」 ("Send") next to the input box. The page then stands up in place and turns into an island you can walk, jump and play on. The site itself is in Chinese.
 
 ## How to play
 
